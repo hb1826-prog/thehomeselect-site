@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purchase simulator · Danyela Weis</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Simulez l&#x27;achat d&#x27;un bien en Israël : taxe d&#x27;acquisition, frais, crédit, calendrier de paiement. Calcul en direct.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --encre:#0F172A; --gris:#5A6172; --pierre:#FAF7F1; --sable:#F2ECE1; --carte:#FFFFFF;
+  --or:#C9A227; --or-fonce:#8A6D0B; --trait:rgba(15,23,42,.12); --ok:#1D7A4B;
+  --serif:"Cormorant",Georgia,serif; --sans:"Rubik",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --encre:#F4EFE4; --gris:#A9AFBD; --pierre:#0B1120; --sable:#131B2E; --carte:#18213A;
+  --or:#D8B23A; --or-fonce:#D8B23A; --trait:rgba(250,247,241,.16); --ok:#58C48B;}}
+:root[data-theme="dark"]{
+  --encre:#F4EFE4; --gris:#A9AFBD; --pierre:#0B1120; --sable:#131B2E; --carte:#18213A;
+  --or:#D8B23A; --or-fonce:#D8B23A; --trait:rgba(250,247,241,.16); --ok:#58C48B;}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color-scheme:light dark}
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+body{margin:0;background:var(--pierre);color:var(--encre);font:16px/1.5 var(--sans)}
+.page{max-width:1080px;margin:0 auto;padding:28px 16px 64px}
+.note-demo{font-size:13px;color:var(--gris);border:1px dashed var(--trait);border-radius:10px;padding:8px 12px;margin-bottom:22px}
+h1{font:600 clamp(32px,5vw,46px)/1.05 var(--serif);margin:0 0 6px;text-wrap:balance}
+.sous{color:var(--gris);margin:0 0 26px;max-width:60ch;text-wrap:balance}
+.grille{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:stretch}
+@media(max-width:820px){.grille{grid-template-columns:minmax(0,1fr)}}
+.carte{min-width:0}
+.chip{max-width:100%;text-align:left}
+@media(max-width:480px){.prix input{font-size:32px}.devise button{padding:7px 11px}}
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:16px;padding:20px}
+label.lab,.lab{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gris);margin:18px 0 8px;font-weight:500}
+.lab:first-child{margin-top:0}
+.prix{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--encre);padding-bottom:6px}
+.prix input{flex:1;min-width:0;border:0;background:transparent;color:var(--encre);font:600 clamp(34px,6vw,48px)/1.1 var(--serif);outline:none;font-variant-numeric:tabular-nums}
+input::placeholder{color:var(--gris);opacity:.4;font-weight:400}
+.prix:focus-within{border-color:var(--or)}
+.devise{display:flex;gap:4px}
+.devise button,.chip{border:1px solid var(--trait);background:transparent;color:var(--encre);border-radius:999px;padding:7px 14px;font:500 14px var(--sans);cursor:pointer}
+.devise button[aria-pressed="true"],.chip[aria-pressed="true"]{background:var(--encre);color:var(--pierre);border-color:var(--encre)}
+.chip:focus-visible,.devise button:focus-visible,.cta:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.duo-liv{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+.duo-liv select{appearance:auto}
+.sous-bloc #pp{margin-bottom:16px}
+.duo2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:end}.duo2 .lab{min-height:2.6em;display:flex;align-items:flex-end}.duo2.seul{grid-template-columns:1fr}
+.reste-fin{margin-top:14px;padding:12px;border:1px solid var(--trait);border-radius:10px;background:var(--carte);font-size:14px}.reste-fin b{font-size:16px}.reste-fin div{display:flex;justify-content:space-between;gap:10px;margin-top:6px;color:var(--gris)}.reste-fin div span:last-child{color:var(--encre);font-weight:500;white-space:nowrap}
+.sous-bloc details.pq{margin-top:10px}
+.sous-bloc{margin-top:4px;padding:14px;border:1px solid var(--trait);border-radius:12px;background:var(--sable)}
+.sous-bloc .lab{margin-top:14px}.sous-bloc .lab:first-child{margin-top:0}
+.pct{width:100%;padding:11px 12px;border:1px solid var(--trait);border-radius:10px;background:var(--carte);color:var(--encre);font:500 18px var(--sans)}
+.etape{display:grid;grid-template-columns:minmax(0,1fr) 84px 36px;gap:8px;margin-top:8px}
+.sm{display:flex;align-items:center;gap:8px;border:1px solid var(--trait);border-radius:10px;background:var(--carte);padding:0 12px;font-size:14px;color:var(--gris);white-space:nowrap}
+.sm select{border:0;background:transparent;color:var(--gris);font:500 14px var(--sans);padding:0;outline:none}
+.sm input{flex:1;min-width:0;width:100%;border:0;background:transparent;color:var(--encre);font:500 18px var(--sans);padding:11px 0;outline:none}
+.etape button{border:1px solid var(--trait);background:transparent;color:var(--gris);border-radius:10px;cursor:pointer;font-size:18px}
+.lien{margin-top:10px;border:0;background:transparent;color:var(--or-fonce);font:500 14px var(--sans);cursor:pointer;padding:0}
+.expl-pp{margin-top:12px;font-size:14px;color:var(--gris)}.expl-pp p{margin:0 0 8px}.expl-pp b{color:var(--encre)}
+.reste{font-size:13px;color:var(--gris);margin-top:8px}
+.cum{grid-column:1/-1;font-size:12px;color:var(--gris);margin:-2px 0 0 4px}
+.cum.ok{color:var(--ok)}.cum.trop{color:#B3261E}
+.barre{height:8px;border-radius:99px;background:var(--trait);overflow:hidden;margin-top:10px}
+.barre i{display:block;height:100%;background:var(--or);border-radius:99px;transition:width .2s}
+.barre.ok i{background:var(--ok)}.barre.trop i{background:#B3261E}
+.total-pct{font-weight:600;color:var(--encre);font-size:14px;margin-top:10px}
+.cal{margin-top:6px;border-top:2px solid var(--encre);padding-top:12px}
+.cal h3{font:600 20px var(--serif);margin:0 0 6px}
+.cal-l{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid var(--trait);font-size:14px}
+.cal-l b{font:600 18px var(--serif);text-align:right;display:block}
+.cal-l>span{flex:1;min-width:0}.cal-l b{flex:none;white-space:nowrap}
+.cal-l small{display:block;color:var(--gris);font-size:12px}
+.cours{font-size:12px;color:var(--gris);margin-top:2px}
+.equiv{font-size:13px;color:var(--gris);margin-top:6px;min-height:20px}
+.dur{display:flex;align-items:center;gap:12px}
+.dur input[type=range]{flex:1;accent-color:var(--or)}
+.dur output{min-width:64px;text-align:right;font-weight:500}
+
+.res h2{font:600 26px/1.1 var(--serif);margin:0 0 4px}
+.res .etat{font-size:13px;color:var(--gris);margin-bottom:14px}
+.fac{text-transform:none;letter-spacing:0;font-weight:400}
+.champ-loyer{width:100%;padding:12px;border:1px solid var(--trait);border-radius:10px;background:var(--carte);color:var(--encre);font:500 20px var(--sans);font-variant-numeric:tabular-nums}
+.verdict{margin:18px 0 0;border-radius:14px;padding:12px 14px;border:1.5px solid var(--trait);display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+.verdict .v{font:600 22px var(--serif,'Cormorant Garamond',serif);line-height:1.1}
+.verdict small{display:block;font:500 12px var(--sans);color:var(--gris);margin-bottom:3px}
+.verdict .msg{grid-column:1/-1;font:600 14px var(--sans);padding-top:8px;border-top:1px solid var(--trait)}
+.verdict.ok{border-color:var(--ok);background:rgba(29,122,75,.07)}.verdict.ok .v.l,.verdict.ok .msg{color:var(--ok)}
+.verdict.ko{border-color:#B3261E;background:rgba(179,38,30,.06)}.verdict.ko .v.l,.verdict.ko .msg{color:#B3261E}
+.aide-champ{margin:8px 0 0;font-size:13px;color:var(--gris)}
+.lignes{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+.ligne.grand{grid-column:1/-1}
+.annexes{grid-column:1/-1;padding:12px 0;border-bottom:1px solid var(--trait)}
+.an-titre{font:600 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--gris);margin-bottom:8px}
+.an-grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.an-c{border:1px solid var(--trait);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.an-c .nom{font-size:13px;line-height:1.25}.an-c .nom small{display:block;color:var(--gris);font-size:11px;margin-top:2px}
+.an-c .val{font:600 20px/1.1 var(--serif);margin-top:auto}
+.an-c .val .eq{display:block;font:400 11px var(--sans);color:var(--gris);margin-top:2px}
+.an-large{grid-column:1/-1}
+.an-large .val{margin-top:0}
+.edit{display:flex;gap:6px;align-items:center}
+.edit input{flex:1;min-width:0;width:100%;border:1px solid var(--trait);border-radius:8px;padding:6px 8px;font:500 14px var(--sans);background:transparent;color:inherit}
+.edit .un{display:flex;border:1px solid var(--trait);border-radius:8px;overflow:hidden}
+.edit .un button{border:0;background:transparent;color:inherit;padding:6px 9px;font:600 13px var(--sans);cursor:pointer}
+.edit .un button[aria-pressed=true]{background:var(--encre);color:var(--pierre)}
+@media(max-width:480px){.an-grille{grid-template-columns:1fr}}
+.ligne:not(.grand){flex-direction:column;align-items:flex-start;gap:6px}
+.ligne:not(.grand) .val{text-align:left}
+#l-avocat,#l-courtier{grid-column:1/-1;flex-direction:row!important;flex-wrap:wrap;align-items:baseline!important;gap:12px!important}
+#l-avocat .val,#l-courtier .val{text-align:right!important}
+.ligne:not(.grand) .pq{width:100%;flex-basis:auto}
+@media(max-width:480px){.lignes{grid-template-columns:1fr}.ligne:not(.grand){flex-direction:row;align-items:baseline;gap:12px}.ligne:not(.grand) .val{text-align:right}.ligne .val{margin-left:auto;text-align:right;flex:none}.ligne:not(.grand) .nom{flex:1 1 0;min-width:0}.ligne.grand .val{font-size:28px}}
+.ligne{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--trait)}
+.ligne:last-child{border-bottom:0}
+.ligne .nom{font-size:14px}
+.ligne .nom small{display:block;color:var(--gris);font-size:12px}
+.ligne.grand .val{font:600 34px/1 var(--serif)}
+.val{text-align:right;font:600 22px/1 var(--serif);white-space:nowrap;transition:filter .35s}
+.eq{display:block;margin-top:4px;font:400 12px/1.2 var(--sans);color:var(--gris);letter-spacing:0}
+.flou .val .fl{filter:blur(6px);user-select:none;pointer-events:none}
+.flou .val.tic{animation:tic .25s}
+@keyframes tic{from{opacity:.5}to{opacity:1}}
+.vide .val{filter:none;color:var(--gris)}
+.ligne{flex-wrap:wrap}
+.pq{flex-basis:100%;margin-top:2px}
+.pq summary{cursor:pointer;font-size:13px;color:var(--or-fonce);font-weight:500}
+.pq summary:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.pq p{margin:8px 0 0;color:var(--gris);font-size:14px}
+.pq .libre{color:var(--encre);font-weight:500}
+.porte{margin-top:16px;border:1px solid var(--or);background:var(--sable);border-radius:14px;padding:16px}
+.porte p{margin:0 0 12px;font-weight:500}
+.porte .petit{font-weight:400;color:var(--gris);font-size:13px;margin:10px 0 0}
+.canal{display:flex;gap:8px;margin-bottom:10px}
+.champs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.champs{grid-template-columns:1fr}}
+.champs input{width:100%;padding:11px 12px;border:1px solid var(--trait);border-radius:10px;background:var(--carte);color:var(--encre);font:16px var(--sans)}
+.cta{margin-top:12px;width:100%;border:0;border-radius:12px;padding:14px;background:var(--or);color:#0F172A;font:600 16px var(--sans);cursor:pointer}
+.ou{margin:12px 0 0;text-align:center;font-size:13px;color:var(--muted,#64748B)}
+.cta2{display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-top:8px;background:transparent;border:1.5px solid var(--or);color:inherit}
+.cta[disabled]{opacity:.45;cursor:not-allowed}
+.integre .page{padding-top:8px}.integre h1,.integre .sous,.integre .bandeau{display:none}
+.ouvert{display:none;margin-top:16px;color:var(--ok);font-weight:500}
+.debloque .porte{display:none}
+.debloque .ouvert{display:block}
+[dir=rtl] input{direction:ltr;text-align:right}
+[dir=rtl] .val,[dir=rtl] .eq,[dir=rtl] .cal-l b{unicode-bidi:isolate}
+
+.avert{font-size:12px;color:var(--gris);margin-top:14px}
+.val,.ligne.grand .val,.prix input,.cal-l b{font-variant-numeric:lining-nums tabular-nums}
+@media(prefers-reduced-motion:reduce){.val{transition:none}.flou .val.tic{animation:none}}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="bandeau" style="margin:0 0 22px;font:600 20px var(--serif)">Danyela Weis</div>
+  <h1>Your simulation, live</h1>
+  <p class="sous">Enter the property price or your down payment.<br>The calculation updates with every digit, and all results are visible.</p>
+
+  <div class="grille" id="app">
+    <section class="carte" aria-label="Your project">
+      <div class="chips" id="mode">
+        <button type="button" class="chip" data-v="prix" aria-pressed="true">I start from the price</button>
+        <button type="button" class="chip" data-v="apport" aria-pressed="false">I start from my down payment</button>
+      </div>
+      <label class="lab" for="prix" id="lab-prix">Property price</label>
+      <div class="prix">
+        <input id="prix" inputmode="numeric" autocomplete="off" placeholder="1 850 000">
+        <div class="devise" role="group" aria-label="Currency">
+          <button type="button" id="d-ils" aria-pressed="true">₪</button>
+          <button type="button" id="d-eur" aria-pressed="false">€</button>
+          <button type="button" id="d-usd" aria-pressed="false">$</button>
+        </div>
+      </div>
+      <div class="equiv" id="equiv"></div>
+      <div class="cours" id="cours"></div>
+      <div class="chips" id="equivs" style="margin-top:6px" aria-label="Displayed equivalent"></div>
+
+      <div class="lab">Property type</div>
+      <div class="chips" id="type"></div>
+      <div class="sous-bloc" id="bloc-neuf" style="margin-top:14px">
+        <div class="lab" id="lab-fin" style="margin-top:0">Financing</div>
+        <div class="chips" id="pp"></div>
+
+        <div class="duo2" id="duo2">
+          <div><label class="lab" id="lab-sig" for="sig">Payment at signing (% of the price)</label>
+            <input id="sig" class="pct" inputmode="decimal" autocomplete="off" placeholder="e.g. 15"></div>
+          <div id="cell-pp"><label class="lab" for="pppct">Developer credit (%)</label>
+            <input id="pppct" class="pct" inputmode="decimal" autocomplete="off" placeholder="e.g. 50"></div>
+        </div>
+
+        <div class="reste" id="aide-pct" style="margin:6px 0 0">As a % of the property price.</div>
+        <div class="lab">Expected delivery (month and year)</div>
+        <div class="duo-liv"><select id="liv-m" class="pct" aria-label="Month"></select><select id="liv-a" class="pct" aria-label="Year"></select></div>
+        <div class="chips" id="liv-rapide" style="margin-top:8px"></div>
+
+        <div id="pp-extra" hidden>
+          <div class="reste-fin" id="pp-reste"></div>
+          <details class="pq"><summary>How does the Alvaat Kablan work?</summary>
+            <p>You pay the requested percentage at signing, then take out a loan in your name. The developer covers all the costs of this loan: interim fees, file opening fees and interest. Before delivery, you repay this loan with your down payment or with your mortgage (mashkanta), set up at that time.</p>
+            <p>Some developers only sell on the condition that you take a developer loan.</p>
+          </details>
+        </div>
+
+        <div id="b-etapes" style="margin-top:6px">
+          <div class="lab">Steps before delivery <span class="fac">(optional)</span></div>
+          <div id="etapes"></div>
+          <button type="button" class="lien" id="ajout-etape">+ Add a step before delivery</button>
+        </div>
+        <div class="reste" id="reste"></div>
+
+        <div class="lab">Construction-cost index linkage</div>
+        <div class="chips" id="indexation"></div>
+      </div>
+
+      <div class="lab">Your situation</div>
+      <div class="chips" id="profil"></div>
+
+      <div class="lab" id="lab-ltv">Share financed by a loan</div>
+      <div class="reste" id="aide-ltv" style="margin:-2px 0 8px" hidden>It repays the developer loan and the remaining balance due before delivery, with your down payment or this loan.</div>
+      <div class="chips" id="ltv"></div>
+
+      <div class="lab" id="lab-emprunt" style="margin-top:14px">Or a specific amount to borrow, in ₪</div>
+      <input id="emprunt" class="champ-loyer" inputmode="numeric" autocomplete="off" placeholder="e.g. 500 000" aria-label="Amount to borrow in shekels">
+      <div class="aide-champ" id="emprunt-aide"></div>
+      <button type="button" class="lien" id="emprunt-retour" hidden style="background:none;border:0;padding:6px 0;color:var(--or-fonce);font:600 14px var(--sans);cursor:pointer">← Back to percentages</button>
+      <div id="bloc-duree" style="margin-top:18px">
+        <div class="lab">Loan term</div>
+        <div class="chips" id="duree"></div>
+      </div>
+
+      <div class="verdict" id="verdict" hidden>
+        <div><small>Your monthly loan payment, for reference</small><div class="v" id="vd-mens">—</div></div>
+        <div><small>Rent you enter</small><div class="v l" id="vd-loyer">—</div></div>
+        <div class="msg" id="vd-msg"></div>
+      </div>
+      <label class="lab" style="margin-top:14px" for="loyer">Enter the rent in ₪ here to find out your yield <span class="fac">(optional)</span></label>
+      <input id="loyer" class="champ-loyer" inputmode="numeric" autocomplete="off" placeholder="6 500">
+      <div class="equiv" id="equiv-loyer"></div>
+      <p class="aide-champ">To estimate your gross and net yield, and to see how much you can borrow so that the rent covers the monthly payment.</p>
+
+      
+      <div class="sous-bloc" id="bloc-prive" hidden style="margin-top:18px">
+        <div class="lab">notre équipe's settings</div>
+        <div class="reste" style="margin:0">Amounts are entered excluding tax: 18% VAT is added, and everything is displayed including tax. Advisory and support fees can be edited in the quote.</div>
+        <label class="lab" for="courtier-mois">Broker paid at S + … months <span class="fac">(optional)</span></label>
+        <input id="courtier-mois" class="pct" inputmode="numeric" autocomplete="off" placeholder="default: 6 months before delivery">
+        <label class="lab" for="pdf-nom">Client name on the PDF <span class="fac">(optional)</span></label>
+        <input id="pdf-nom" class="champ-loyer" autocomplete="off" placeholder="e.g. Mr. and Mrs. Cohen">
+      </div>
+
+    </section>
+
+    <section class="carte res" id="res" aria-live="polite">
+      <h2>Your quote</h2>
+      <div class="etat" id="etat">Enter a price to see the calculation.</div>
+      <div class="lignes flou vide" id="lignes">
+        <div class="ligne" id="l-mens"><div class="nom" id="n-mens">Monthly loan payment<small class="taux-moyen"></small></div><div class="val" id="v-mens">—</div></div>
+        <div class="ligne" id="l-emp"><div class="nom">Loan paid by the rent<small>maximum loan for a monthly payment equal to the rent</small></div><div class="val" id="v-emp">—</div></div>
+        <div class="annexes">
+          <div class="an-titre">Additional costs</div>
+          <div class="an-grille">
+            <div class="an-c"><div class="nom">Purchase tax<small id="n-taxe">depending on your situation</small></div><div class="val" id="v-taxe">—</div></div>
+            <div class="an-c"><div class="nom">Lawyer<small id="n-avocat">0.5% + VAT · shown including VAT</small></div><div class="val" id="v-avocat">—</div>
+              <div class="edit" id="ed-avocat"><input inputmode="decimal" autocomplete="off" placeholder="0,5" aria-label="Lawyer's fees"><div class="un"><button type="button" data-u="pct" aria-pressed="true">%</button><button type="button" data-u="mt" aria-pressed="false">₪</button></div></div></div>
+            <div class="an-c" id="l-courtier"><div class="nom">Mortgage broker<small id="n-courtier">1% of the amount borrowed + VAT · shown including VAT</small></div><div class="val" id="v-courtier">—</div>
+              <div class="edit" id="ed-courtier"><input inputmode="decimal" autocomplete="off" placeholder="1" aria-label="Broker's fees"><div class="un"><button type="button" data-u="pct" aria-pressed="true">%</button><button type="button" data-u="mt" aria-pressed="false">₪</button></div></div></div>
+            <div class="an-c an-large"><div class="nom">Advisory and support fees<small id="n-frais">1% + VAT · shown including VAT</small></div><div class="val" id="v-frais">—</div>
+              <div class="edit" id="ed-frais" hidden><input inputmode="decimal" autocomplete="off" placeholder="1" aria-label="Advisory and support fees, excluding tax"><div class="un"><button type="button" data-u="pct" aria-pressed="true">%</button><button type="button" data-u="mt" aria-pressed="false">₪</button></div></div></div>
+          </div>
+          <details class="pq"><summary>Why hire a lawyer?</summary>
+            <p>In Israel, the lawyer checks the developer, the contract and the bank guarantees before you pay anything, then registers the property in your name. They are the one who protects you if the construction is delayed or if the conditions change.</p>
+            <p class="libre">You are free to choose your lawyer. We have a French-speaking network to offer you, but you may work with whomever you wish.</p></details>
+          <details class="pq" id="pq-courtier"><summary>Why use a mortgage broker?</summary>
+            <p>They make several banks compete and put together the file according to your profile. On several hundred thousand shekels borrowed, a few tenths of a percentage point in the rate amount to tens of thousands of shekels over the life of the loan.</p>
+            <p class="libre">You are free to choose your broker. We have a French-speaking network to offer you, but you may work with whomever you wish.</p></details>
+        </div>
+        <div class="ligne"><div class="nom">Total project cost</div><div class="val" id="v-total">—</div></div>
+        <div class="ligne grand"><div class="nom" id="n-top">Cash needed at signing<small>down payment, tax and fees included</small></div><div class="val" id="v-sign">—</div></div>
+        <div class="ligne" id="l-rb"><div class="nom">Gross yield<small>annual rent / price</small></div><div class="val" id="v-rb">—</div></div>
+        <div class="ligne" id="l-rn"><div class="nom">Net yield<small>annual rent / total cost, purchase fees included</small></div><div class="val" id="v-rn">—</div></div>
+      </div>
+
+      <div class="cal" id="cal" hidden></div>
+
+      <button type="button" class="cta" id="pdf" hidden style="margin-top:16px">PDF</button>
+      <div class="reste" id="pdf-etat" hidden></div>
+      <div class="sous-bloc" id="envoi" hidden style="margin-top:14px">
+        <div class="lab" style="margin-top:0">Send to the client</div>
+        <input id="env-cherche" class="champ-loyer" autocomplete="off" placeholder="CRM client: name or phone" aria-label="Search for a CRM client">
+        <div id="env-liste"></div>
+        <div id="env-choisi" class="reste" hidden></div>
+        <div class="duo2" id="env-direct" style="margin-top:8px">
+          <div><input id="env-prenom" class="champ-loyer" autocomplete="off" placeholder="First name" aria-label="First name"></div>
+          <div><input id="env-tel" class="champ-loyer" type="tel" autocomplete="off" placeholder="Phone" aria-label="Phone"></div>
+          <div><input id="env-nom" class="champ-loyer" autocomplete="off" placeholder="Last name (optional)" aria-label="Last name"></div>
+          <div><input id="env-mail" class="champ-loyer" type="email" autocomplete="off" placeholder="Email (optional)" aria-label="Email"></div>
+        </div>
+        <div class="aide-champ">First name and phone number are enough: the PDF is sent on WhatsApp, and also by email if an email is provided.</div>
+        <button type="button" class="cta" id="env-go" style="margin-top:10px">Send</button>
+        <div class="reste" id="env-etat" hidden></div>
+      </div>
+      <div class="porte" id="porte" hidden>
+        <p>Receive this simulation as a PDF on WhatsApp (and by email if you wish), to keep or to share.</p>
+        <div class="canal" id="canal" hidden>
+          <button type="button" class="chip" data-v="wa" aria-pressed="true">By WhatsApp</button>
+          <button type="button" class="chip" data-v="mail" aria-pressed="false">By email</button>
+        </div>
+        <div class="champs">
+          <input id="nom" autocomplete="name" placeholder="Full name" aria-label="Full name">
+          <input id="tel" type="tel" autocomplete="tel" placeholder="Phone" aria-label="Phone">
+          <input id="mail" type="email" autocomplete="email" placeholder="Email (optional)" aria-label="Email" style="grid-column:1/-1">
+          <input id="pot" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none">
+        </div>
+        <div class="aide-champ" id="porte-aide">Last name and first name, then your phone number (WhatsApp). Email is optional.</div>
+        <button type="button" class="cta" id="debloquer" disabled>Receive my simulation</button>
+        <p class="ou">or, to talk it over in person</p>
+        <a class="cta cta2" id="zoom" href="#" target="_blank" rel="noopener">Book a 30-minute Zoom</a>
+
+      </div>
+      <div class="ouvert" id="ouvert">Thank you, it has been sent: your full simulation as a PDF will arrive on your WhatsApp in a moment (and by email if you provided one). Change the price or the situation, and the figures update live.</div>
+      <div class="reste" id="porte-erreur" hidden style="color:#B3261E">The message could not be sent. Please try again in a moment, or book a Zoom directly.</div>
+      <p class="avert">Indicative estimate. The actual rate depends on your situation, the amount borrowed and the term.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+const D = {"prive": false, "page": "simulateur", "tva": 0.18, "avocat_pct": 0.5, "accompagnement_pct": 1.0, "accompagnement_revente_pct": 2.0, "courtier_pct": 1.0, "taux": 4.5, "durees": [10, 15, 20, 25, 30], "duree_defaut": 25, "profils": {"etranger": {"plafond": 50, "tr": [[6055070, 0.08], [null, 0.1]]}, "oleh": {"plafond": 75, "tr": [[1978745, 0], [6055070, 0.005], [20183565, 0.08], [null, 0.1]]}, "israelien_second": {"plafond": 50, "tr": [[6055070, 0.08], [null, 0.1]]}, "israelien_unique": {"plafond": 75, "tr": [[1978745, 0], [2347040, 0.035], [6055070, 0.05], [20183565, 0.08], [null, 0.1]]}}, "cours": {"EUR": 3.5607, "USD": 3.321, "date": "18/12/2026"}, "guichet": "https://api.bh-nadlan.com", "calendly": "", "langue": "en", "locale": "en-GB", "partenaire": "danyela-weis"};
+const COURS = {ILS: 1, EUR: D.cours.EUR, USD: D.cours.USD};
+const SYMB = {ILS: '₪', EUR: '€', USD: '$'};
+const TVA = D.tva, AVOCAT_PCT = D.avocat_pct, ACCOMP_NEUF = D.accompagnement_pct, ACCOMP_ANCIEN = D.accompagnement_revente_pct, COURTIER_PCT = D.courtier_pct, TAUX_CREDIT = D.taux;
+const INF = Infinity;
+const COURTS = {etranger: 'Foreign investor', oleh: 'Oleh Hadash (new immigrant)', israelien_second: 'Israeli · 2nd property', israelien_unique: 'Israeli · 1st property'};
+const PROFILS = {};
+Object.keys(COURTS).forEach(k => { PROFILS[k] = {court: COURTS[k], plafond: 75, banque: D.profils[k].plafond, tr: D.profils[k].tr.map(([h, x]) => [h === null ? INF : h, x])}; });
+const TAUX_TXT = String(TAUX_CREDIT.toFixed(2)).replace('.', ',') + ' %';
+const SIG_ANCIEN = 10;   // seconde main : 10 % à la signature du contrat, 90 % dans le mois
+const PP = () => S.pp && S.type === 'neuf';
+const LTV_EFF = () => Math.max(S.ltv, 0);
+const AVEC_PRET = () => S.emprunt > 0 || LTV_EFF() > 0;
+const PRET = (p) => S.emprunt > 0 ? Math.min(S.emprunt, p) : Math.round(p * LTV_EFF() / 100);
+const LTV = () => S.ltv;   // part du prix financée : prêt promoteur saisi, ou prêt bancaire choisi
+const PRIVE = D.prive === true;
+const AVEC_COURTIER = () => AVEC_PRET();   // 1 % de la mashkanta, jamais de l'Alvaat Kablan
+const LTVS = [25, 40, 50, 60, 70, 75].filter(v => v <= 75), DUREES = D.durees;
+const S = {loyer: 0, mode: 'prix', saisie: 0, prix: 0, devise: 'ILS', profil: 'etranger', ltv: 50, emprunt: 0, avocat: {u: 'pct', v: 0}, courtier: {u: 'pct', v: 0}, frais: {u: 'pct', v: 0}, courtierMois: 0, equiv: 'EUR', duree: D.duree_defaut, canal: 'wa', indexation: null, type: 'neuf', sig: null, solde: 'fin', mois: 0, etapes: [], liv: null, ppJours: 60, ppPct: null, ppFin: 5, pp: false, ouvert: true, envoye: false};
+const $ = (i) => document.getElementById(i);
+const RTL = document.documentElement.dir === 'rtl';
+const fmt = (n) => (RTL ? '\u2066' : '') + Math.round(n).toLocaleString('fr-FR').replace(/\u202f/g, ' ') + (RTL ? '\u2069' : '');
+
+function taxe(p, profil){
+  let t = 0, bas = 0;
+  for (const [haut, taux] of PROFILS[profil].tr){ if (p <= bas) break; const part = Math.min(p, haut) - bas; if (part > 0 && taux > 0) t += part * taux; bas = haut; }
+  return Math.round(t);
+}
+function mensualite(c, taux, ans){
+  const n = Math.round(ans * 12); if (c <= 0 || n <= 0) return 0;
+  const i = taux / 100 / 12; return c * i / (1 - Math.pow(1 + i, -n));
+}
+function calcul(p){
+  p = p || S.prix;
+  const emprunt = PRET(p);
+  const t = taxe(p, S.profil);
+  const honor = (st, base, def) => st.v > 0 ? (st.u === 'pct' ? Math.round(base * st.v / 100 * (1 + TVA)) : Math.round(st.v * (1 + TVA))) : Math.round(base * def / 100 * (1 + TVA));
+  const avocat = honor(S.avocat, p, AVOCAT_PCT);
+  const ACCOMP_PCT = S.type === 'ancien' ? ACCOMP_ANCIEN : ACCOMP_NEUF;   // 1 % HT neuf, 2 % HT seconde main (fiscalite.py)
+  const frais = PRIVE ? honor(S.frais, p, ACCOMP_PCT) : Math.round(p * ACCOMP_PCT / 100 * (1 + TVA));
+  const baseCourtier = emprunt;
+  const courtier = baseCourtier > 0 ? honor(S.courtier, baseCourtier, COURTIER_PCT) : 0;
+  const total = t + avocat + frais + courtier, cout = p + total;
+  const mens = mensualite(emprunt, TAUX_CREDIT, S.duree);
+  const loy = S.loyer;   // le loyer se tape toujours en shekels
+  const i = TAUX_CREDIT / 100 / 12, n = S.duree * 12;
+  const emp = loy > 0 ? loy * (1 - Math.pow(1 + i, -n)) / i : 0;
+  return {rb: Math.round(loy * 12 / p * 1000) / 10, rn: Math.round(loy * 12 / cout * 1000) / 10, emp,
+          sign: Math.round(p * (S.type === 'neuf' ? (S.sig || 0) : SIG_ANCIEN) / 100) + avocat + frais, propre: (p - emprunt) + total, taxe: t, frais, avocat, courtier, mens, total: cout};
+}
+function equiv(n){ const e = []; if (S.equiv !== 'USD') e.push(fmt(n / COURS.EUR) + ' €'); if (S.equiv !== 'EUR') e.push(fmt(n / COURS.USD) + ' $'); return '≈ ' + e.join(' · '); }
+function montant(n){
+  return fmt(n) + ' ₪<span class="eq">' + equiv(n) + '</span>';
+}
+
+function factice(long){ let s = ''; for (let i = 0; i < long; i++) s += Math.floor(Math.random() * 10); return s; }
+function aperçu(vrai){
+  const d = vrai.replace(/\D/g, ''), k = d.length >= 4 ? 2 : 1;
+  const tout = d.slice(0, k) + factice(d.length - k);
+  const sep = (x) => x.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const f = sep(tout); let vus = 0, cut = 0;
+  for (; cut < f.length && vus < k; cut++) if (/\d/.test(f[cut])) vus++;
+  return '<span>' + f.slice(0, cut) + '</span><span class="fl">' + f.slice(cut) + (' ' + SYMB[S.devise]) + '</span>';
+}
+
+function apercuPct(x){
+  const t = x.toFixed(1).replace('.', ','), tete = t[0] === '1' && t[1] !== ',' ? 2 : 1;
+  return '<span>' + t.slice(0, tete) + '</span><span class="fl">' + t.slice(tete).replace(/\d/g, () => Math.floor(Math.random() * 10)) + ' %</span>';
+}
+function nombre(v){ const x = parseFloat(String(v).replace(/\s/g, '').replace(',', '.')); return isFinite(x) && x > 0 ? x : null; }
+const T = (s) => s;
+const MOIS_FR = Array.from({length: 12}, (_, i) => new Intl.DateTimeFormat(D.locale || 'fr-FR', {month: 'long'}).format(new Date(2026, i, 15)));
+const UNITES = {jours: T('days'), mois: T('months')};
+function jours(e){ return (e.n || 0) * (e.unite === 'mois' ? 30 : 1); }
+function libelleEtape(e){
+  const n = e.n ? e.n + ' ' : '… ';
+  return n + UNITES[e.unite] + (e.ref === 'sig' ? ' after signing' : T(' before delivery'));
+}
+function dateVers(retrancher){
+  if (!S.liv) return '';
+  const d = new Date(S.liv.a, S.liv.m - 1, 15); d.setDate(d.getDate() - retrancher);
+  return T('around ') + MOIS_FR[d.getMonth()] + ' ' + d.getFullYear();
+}
+function echeances(){
+  const l = [];
+  S.etapes.forEach((e, i) => { if (e.pct) l.push({k: e.ref === 'sig' ? jours(e) : 1e6 - jours(e), pct: e.pct, i, e}); });
+  if (PP()){
+    if (S.ppPct > 0) l.push({k: S.ppJours, pct: S.ppPct, credit: true});
+    const autres = l.filter(x => !x.credit).reduce((a, x) => a + x.pct, 0);
+    const reste = 100 - (S.sig || 0) - (S.ppPct || 0) - (S.ppFin || 0) - autres;
+    if (S.sig > 0){
+      l.push({k: 1e6 - 120, pct: Math.max(reste, 0), e: {ref: 'liv', n: 120, unite: 'jours'}, auto: true});
+      if (S.ppFin > 0) l.push({k: 1e6 - 14, pct: S.ppFin, solde: true, e: {ref: 'liv', n: 14, unite: 'jours'}});
+    }
+  }
+  return l.sort((a, b) => a.k - b.k);
+}
+function majPourcentages(){
+  const fp = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
+  const ech = echeances();
+  const somme = ech.reduce((a, x) => a + x.pct, 0);
+  const fin = (S.sig || 0) + somme;
+  const cls = fin > 100.001 ? 'trop' : (Math.abs(fin - 100) < 0.001 ? 'ok' : '');
+  $('reste').innerHTML = S.sig > 0 ? '<div class="total-pct">Total planned: ' + fp(fin) + ' %</div><div class="barre ' + cls + '"><i style="width:' + Math.min(100, fin) + '%"></i></div><div style="margin-top:6px">' + (fin > 100.001 ? 'Warning: ' + fp(fin - 100) + ' % too much.' : 'The remainder, ' + fp(100 - fin) + ' %, is paid at delivery.') + '</div>' : '';
+  let cum = S.sig || 0;
+  document.querySelectorAll('#etapes .cum').forEach(c => { c.textContent = ''; c.className = 'cum'; });
+  ech.forEach(x => {
+    cum += x.pct;
+    if (x.credit || x.i === undefined) return;
+    const c = document.querySelectorAll('#etapes .cum')[x.i];
+    if (!c) return;
+    c.textContent = 'Total at this stage: ' + fp(cum) + ' %' + (cum > 100.001 ? ' (exceeds 100%)' : Math.abs(cum - 100) < 0.001 ? ' (everything is paid)' : '');
+    c.className = 'cum' + (cum > 100.001 ? ' trop' : Math.abs(cum - 100) < 0.001 ? ' ok' : '');
+  });
+  const auto = ech.find(x => x.auto);
+  $('pp-reste').innerHTML = PP() && auto && S.sig > 0 ? '<b>Remaining to pay at the end: ' + fp(auto.pct + (S.ppFin || 0)) + ' %</b><div><span>120 days before delivery (calculated)</span><span>' + fp(auto.pct) + ' %</span></div><div><span>Balance, 14 days before delivery</span><span>' + fp(S.ppFin || 0) + ' %</span></div>' : (PP() ? '<span style="color:var(--gris)">Enter your down payment and the loan: the remaining amount to pay is calculated here.</span>' : '');
+  return {fp, ech, fin};
+}
+let CAL = null;
+function peindreCalendrier(c){
+  const z = $('cal'), p = S.prix;
+  const neuf = S.type === 'neuf' && S.sig > 0, ancien = S.type === 'ancien';
+  z.hidden = !(neuf || ancien);
+  const {fp, ech, fin} = majPourcentages();
+  CAL = null;
+  if (!neuf && !ancien) return;
+  CAL = {groupes: [], paye: null, apres: [], livraison: ''};
+  const ligne = (nom, sous, m) => { CAL.apres.push([nom, sous || '', m]); return '<div class="cal-l"><span>' + nom + (sous ? '<small>' + sous + '</small>' : '') + '</span><b>' + montant(m) + '</b></div>'; };
+  const part = (pct) => Math.round(p * pct / 100);
+  let h = '<h3>Payment schedule</h3>' + (S.type === 'neuf' && S.indexation ? '<div class="reste" style="margin:-2px 0 6px">' + (S.indexation === 'sans' ? 'Payments without indexation.' : 'With indexation: amounts before indexation, for information only.') + '</div>' : '');
+  const G = [], INFOS = [];
+  const poser = (k, titre, sous, lib, m, prix) => {
+    let g = G.find(x => x.k === k);
+    if (!g){ g = {k, titre, sous, items: [], prix: false}; G.push(g); }
+    g.items.push([lib, m]); if (prix) g.prix = true;
+  };
+  const courtierK = S.courtierMois > 0 ? S.courtierMois * 30 : null;
+  const posCourtier = (kDefaut, titreDefaut) => { if (c.courtier > 0) poser(courtierK !== null ? courtierK : kDefaut, courtierK !== null ? S.courtierMois + ' months after signing' : titreDefaut, courtierK !== null ? 'S + ' + S.courtierMois + T(' months') : '', 'Mortgage broker (incl. VAT)', c.courtier); };
+  const signature = (pct) => {
+    poser(0, 'At signing', '', fp(pct) + ' % of the price' + (S.type === 'neuf' ? ', paid to the developer' : ''), part(pct), true);
+    poser(0, '', '', 'Lawyer\'s fees (incl. VAT)', c.avocat);
+    poser(0, '', '', 'Advisory and support fees (incl. VAT)', c.frais);
+  };
+  if (ancien){
+    const pe = PRET(p), reste = part(100 - SIG_ANCIEN);
+    signature(SIG_ANCIEN);
+    poser(30, 'Within the month', '', '90% of the price, while the loan is being set up' + (AVEC_PRET() ? ' · of which loan ' + fmt(pe) + ' ₪, of which your down payment ' + fmt(reste - pe) + ' ₪' : ''), reste, true);
+    poser(60, 'Within 60 days after signing', '', 'Purchase tax · ' + PROFILS[S.profil].court, c.taxe);
+    posCourtier(30, 'Within the month');
+  } else {
+    signature(S.sig);
+    poser(60, 'Within 60 days after signing', 'S + 60 days', 'Purchase tax · ' + PROFILS[S.profil].court, c.taxe);
+    ech.forEach(x => {
+      if (x.credit) poser(x.k, S.ppJours + ' days after signing', 'S + ' + S.ppJours + T(' days'), fp(x.pct) + ' % of the price to the developer · loan in your name (Alvaat Kablan, developer loan), with interest and fees borne by the developer', part(x.pct), true);
+      else poser(x.k, (x.solde ? 'Balance · ' : '') + libelleEtape(x.e), x.e.ref === 'liv' ? dateVers(jours(x.e)) : '', fp(x.pct) + ' % of the price' + (x.auto ? ' · calculated amount' : ''), part(x.pct), true);
+    });
+    const finPct = Math.max(100 - fin, 0);
+    if (finPct > 0.001) poser(1e6, 'At delivery', S.liv ? MOIS_FR[S.liv.m - 1] + ' ' + S.liv.a : '', fp(finPct) + ' % of the price (balance)', part(finPct), true);
+    posCourtier(1e6 - 180, '6 months before delivery · setting up the loan');
+    if (PP() && S.ppPct > 0){
+      const ak = part(S.ppPct), mk = Math.min(PRET(p), ak);
+      const txt = mk > 0 ? 'The mashkanta of ' + fmt(mk) + ' ₪ repays ' + (mk < ak ? 'part of the Alvaat Kablan, with the remainder (' + fmt(ak - mk) + ' ₪) paid from your own funds' : 'the Alvaat Kablan')
+                         : 'The Alvaat Kablan (' + fmt(ak) + ' ₪) is repaid from your own funds';
+      INFOS.push({k: 1e6 - 90, titre: T('90 days before delivery'), sous: S.liv ? dateVers(90) : '', txt: txt + ' (for information, already included in the price)'});
+    }
+  }
+  G.sort((a, b) => a.k - b.k);
+  INFOS.forEach(x => { let i = G.findIndex(g => g.k > x.k); if (i < 0) i = G.length; G.splice(i, 0, {k: x.k, titre: x.titre, sous: x.sous, items: [[x.txt, 0]], info: true}); });
+  let paye = 0;
+  G.forEach(g => {
+    if (g.info){
+      CAL.groupes.push({titre: g.titre, sous: g.sous || '', items: [[g.items[0][0], 0]], somme: 0, info: true});
+      h += '<div class="cal-l" style="color:var(--gris)"><span>' + g.titre + (g.sous ? ' <span style="font-size:12px">(' + g.sous + ')</span>' : '') + '<small>' + g.items[0][0] + '</small></span><b></b></div>';
+      return;
+    }
+    const somme = g.items.reduce((a, [, m]) => a + m, 0); paye += somme;
+    CAL.groupes.push({titre: g.titre, sous: g.sous || '', items: g.items.map(([l, m]) => [l, Math.round(m)]), somme: Math.round(somme)});
+    const det = g.items.length > 1 ? g.items.map(([l, m]) => '<small>• ' + l + ' : ' + fmt(m) + ' ₪ (' + equiv(m) + ')</small>').join('') : '<small>' + g.items[0][0] + '</small>';
+    h += '<div class="cal-l"><span>' + g.titre + (g.sous ? ' <span style="color:var(--gris);font-size:12px">(' + g.sous + ')</span>' : '') + det + '</span><b>' + montant(somme) + '</b></div>';
+  });
+  if (fin <= 100.001 || ancien) CAL.paye = Math.round(paye);
+  if (S.liv) CAL.livraison = MOIS_FR[S.liv.m - 1] + ' ' + S.liv.a;
+  if (fin <= 100.001 || ancien) h += '<div class="cal-l" style="border-bottom:2px solid var(--encre)"><span><b style="font:600 16px var(--sans);text-align:left">Total paid</b><small>price, tax and fees included</small></span><b>' + montant(paye) + '</b></div>';
+  if (!ancien && Math.max(100 - fin, 0) <= 0.001 && S.liv) h += '<div class="reste" style="margin:8px 0 0">Expected delivery: ' + MOIS_FR[S.liv.m - 1] + ' ' + S.liv.a + '.</div>';
+  if (ancien){ z.innerHTML = h; return; }
+  if (AVEC_PRET()) h += ligne(PP() ? 'Mashkanta (mortgage)' : 'Loan', (PP() ? 'repays part of the Alvaat Kablan 90 days before delivery · monthly payment ' + fmt(mensualite(PRET(p), TAUX_CREDIT, S.duree)) + ' ₪ over ' + S.duree + ' years · ' : 'is used to pay the balance · ') + fp(PRET(p) / p * 100) + ' % of the price', PRET(p));
+  h += '<details class="pq"><summary>What if delivery is delayed?</summary><p>In Israel, the law requires you to keep to the payment schedule set out in the contract, even if the developer is late.</p><p>For its part, the developer undertakes to pay late-delivery compensation. For information: up to 30 days of delay, it is entitled to this grace period, without compensation. Beyond that, in the second month, it pays retroactively 75% of the rent (within a 5 km radius), 100% in the third month, then 125% each following month.</p></details>';
+  z.innerHTML = h;
+}
+function dessinerEtapes(){
+  const z = $('etapes'); z.innerHTML = '';
+  S.etapes.forEach((e, i) => {
+    const d = document.createElement('div'); d.className = 'etape';
+    d.innerHTML = '<div class="sm"><input inputmode="numeric" placeholder="60" aria-label="Number"><select aria-label="Unit"><option value="jours">days</option><option value="mois">months</option></select><select aria-label="Reference"><option value="sig">after signing</option><option value="liv">before delivery</option></select></div><input class="pct" inputmode="decimal" placeholder="%" aria-label="Percentage"><button type="button" aria-label="Remove">×</button><small class="cum"></small>';
+    const [sm, pc, x] = d.children, [n, un, ref] = sm.children;
+    ref.value = e.ref; un.value = e.unite; n.value = e.n ? String(e.n) : ''; pc.value = e.pct ? String(e.pct).replace('.', ',') : '';
+    ref.onchange = () => { e.ref = ref.value; peindre(); };
+    un.onchange = () => { e.unite = un.value; peindre(); };
+    n.oninput = () => { e.n = Math.round(nombre(n.value) || 0); peindre(); };
+    pc.oninput = () => { e.pct = nombre(pc.value); peindre(); };
+    x.onclick = () => { S.etapes.splice(i, 1); dessinerEtapes(); peindre(); };
+    z.appendChild(d);
+  });
+}
+$('ajout-etape').onclick = () => { S.etapes.push({ref: 'sig', n: 0, unite: 'jours', pct: null}); dessinerEtapes(); peindre(); };
+$('sig').addEventListener('input', () => { S.sig = nombre($('sig').value); peindre(); });
+const selM = $('liv-m'), selA = $('liv-a');
+selM.innerHTML = '<option value="">' + T('Month') + '</option>' + MOIS_FR.map((m, i) => '<option value="' + (i + 1) + '">' + m.charAt(0).toUpperCase() + m.slice(1) + '</option>').join('');
+const an0 = new Date().getFullYear();
+selA.innerHTML = '<option value="">Year</option>' + Array.from({length: 11}, (_, i) => '<option value="' + (an0 + i) + '">' + (an0 + i) + '</option>').join('');
+function lireLivraison(){ S.liv = selM.value && selA.value ? {m: +selM.value, a: +selA.value} : null; peindre(); }
+selM.onchange = selA.onchange = lireLivraison;
+[[T('in 2 years'), 24], [T('in 2.5 years'), 30], [T('in 3 years'), 36], [T('in 3.5 years'), 42], [T('in 4 years'), 48]].forEach(([lib, mois]) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = lib; b.setAttribute('aria-pressed', 'false');
+  b.onclick = () => { const d = new Date(); d.setMonth(d.getMonth() + mois); selM.value = d.getMonth() + 1; selA.value = d.getFullYear(); lireLivraison(); };
+  $('liv-rapide').appendChild(b);
+});
+$('pppct').addEventListener('input', () => { S.ppPct = nombre($('pppct').value); peindre(); });
+const CHAMPS = [['v-sign','sign'],['v-taxe','taxe'],['v-frais','frais'],['v-avocat','avocat'],['v-courtier','courtier'],['v-mens','mens'],['v-total','total'],['v-emp','emp']];
+function peindre(){
+  dessinerPuces();
+  const lignes = $('lignes'), res = $('res');
+  const saisieILS = S.saisie * COURS[S.devise];
+  S.prix = S.mode === 'prix' ? saisieILS : prixDepuisApport(saisieILS);
+  const ok = S.prix > 0;
+  $('lab-prix').textContent = S.mode === 'prix' ? 'Property price' : 'Your down payment';
+  $('prix').placeholder = S.mode === 'prix' ? '1 850 000' : '600 000';
+  const neuf = S.type === 'neuf';
+  $('bloc-neuf').hidden = !neuf;
+  S.solde = S.etapes.length ? 'etapes' : 'fin';
+  $('b-etapes').hidden = !neuf || PP();
+  $('reste').hidden = PP();
+  $('cell-pp').hidden = !PP();
+  $('duo2').className = 'duo2' + (PP() ? '' : ' seul');
+  $('lab-sig').textContent = PP() ? 'My down payment (%)' : 'Payment at signing (% of the price)';
+  const sousTop = !neuf ? '10% of the price at signing, lawyer and support included' : (S.sig > 0 ? 'payment to the developer, lawyer and support included' : 'lawyer and support, excluding the payment to the developer (to be specified)');
+  $('n-top').innerHTML = S.mode === 'prix' ? 'Cash needed at signing<small>' + sousTop + '</small>' : 'Maximum property price<small>with this down payment, tax and fees included</small>';
+  $('n-mens').innerHTML = PP() ? 'Monthly mortgage payment<small>for information · set up before delivery · average rate ' + TAUX_TXT + '</small>' : 'Monthly loan payment<small>for information · average rate ' + TAUX_TXT + '</small>';
+  $('lab-fin').textContent = PP() ? 'Step 1 · Developer loan (Alvaat Kablan)' : T('Financing');
+  $('aide-ltv').hidden = !PP();
+  $('lab-ltv').textContent = PP() ? 'Step 2 · Balance of the developer loan and mortgage' : 'Share financed by a loan';
+  $('pp-extra').hidden = !PP();
+  const aLoyer = S.loyer > 0;
+  $('equiv-loyer').textContent = aLoyer ? 'For information: ' + equiv(S.loyer) + T(' per month') : '';
+  $('l-rb').hidden = $('l-rn').hidden = !aLoyer;
+  $('l-emp').hidden = !aLoyer;
+  $('l-mens').hidden = !AVEC_PRET();
+  $('l-courtier').hidden = !AVEC_COURTIER();
+  $('bloc-prive').hidden = $('ed-frais').hidden = !PRIVE;
+  $('bloc-duree').hidden = !AVEC_PRET();
+  $('lab-ltv').hidden = false;
+  $('ltv').hidden = S.emprunt > 0;
+  $('emprunt-retour').hidden = !(S.emprunt > 0);
+  $('lab-emprunt').textContent = S.emprunt > 0 ? 'Amount to borrow, in ₪' : 'Or a specific amount to borrow, in ₪';
+  lignes.classList.toggle('vide', !ok);
+  lignes.classList.toggle('flou', ok && !S.ouvert);
+  res.classList.toggle('debloque', S.envoye);
+  $('porte').hidden = !ok || S.envoye;
+  $('etat').textContent = ok ? 'Calculation up to date.' : 'Enter a price to see the calculation.';
+  $('equiv').textContent = S.saisie > 0 ? '≈ ' + ['ILS','EUR','USD'].filter(d => d !== S.devise).map(d => fmt(S.saisie * COURS[S.devise] / COURS[d]) + ' ' + SYMB[d]).join(' · ') : '';
+  majPourcentages();
+  if (!ok){ $('verdict').hidden = true; CHAMPS.forEach(([id]) => { $(id).textContent = '—'; }); return; }
+  const c = calcul();
+  peindreCalendrier(c);
+  const fp = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
+  ['avocat', 'courtier', 'frais'].forEach((k) => {
+    const st = S[k], z = $('ed-' + k);
+    z.querySelectorAll('.un button').forEach((bt) => bt.setAttribute('aria-pressed', bt.dataset.u === st.u));
+    const def = {avocat: '0.5% + VAT · shown including VAT', courtier: '1% of the amount borrowed + VAT · shown including VAT', frais: (S.type === 'ancien' ? String(ACCOMP_ANCIEN) : String(ACCOMP_NEUF)).replace('.', ',') + ' % + VAT · shown including VAT'}[k];
+    if (k === 'frais' && !PRIVE){ $('n-frais').textContent = def; return; }
+    $('n-' + k).textContent = st.v > 0 ? (st.u === 'pct' ? fp(st.v) + ' %' + (k === 'courtier' ? ' of the amount borrowed' : '') + ' + VAT · shown including VAT' : fmt(st.v) + ' ₪ excl. VAT + VAT · shown including VAT') : def + ' · editable';
+  });
+  $('n-taxe').textContent = PROFILS[S.profil].court + ' · payable within 60 days after signing';
+  const ea = $('emprunt-aide'), plaf = PROFILS[S.profil].plafond;
+  if (S.emprunt > 0){
+    const pct = S.emprunt / S.prix * 100;
+    ea.style.color = pct > plaf + 0.001 ? '#B3261E' : '';
+    ea.textContent = pct > plaf + 0.001 ? T('That is ') + fp(pct) + ' % of the price: beyond ' + plaf + ' %, the financing ceiling (that is ' + fmt(S.prix * plaf / 100) + ' ₪ at most).' : T('That is ') + fp(pct) + ' % of the price' + (pct > PROFILS[S.profil].banque + 0.001 ? ', subject to the bank\'s approval.' : '.');
+  } else { ea.style.color = ''; ea.textContent = S.ltv > PROFILS[S.profil].banque ? 'Subject to the bank\'s approval.' : ''; }
+  const vd = $('verdict'), aCredit = AVEC_PRET() && c.mens > 0;
+  vd.hidden = !aCredit;
+  if (aCredit){
+    const m = Math.round(c.mens);
+    $('vd-mens').textContent = fmt(m) + ' ₪ / month (' + equiv(m) + ')';
+    $('vd-loyer').textContent = S.loyer > 0 ? fmt(S.loyer) + ' ₪ / month (' + equiv(S.loyer) + ')' : 'to be entered below';
+    vd.className = 'verdict' + (S.loyer > 0 ? (S.loyer >= m ? ' ok' : ' ko') : '');
+    $('vd-msg').textContent = S.loyer > 0
+      ? (S.loyer >= m ? 'The rent covers the monthly payment, with ' + fmt(S.loyer - m) + ' ₪ left over per month.' : 'The rent does not cover the monthly payment: there is a shortfall of ' + fmt(m - S.loyer) + ' ₪ per month.')
+      : 'Enter a rent amount to see whether it covers the monthly payment.';
+  }
+  CHAMPS.forEach(([id, k]) => {
+    const el = $(id), vrai = montant(k === 'sign' && S.mode === 'apport' ? S.prix : c[k]);
+    el.innerHTML = vrai;
+    el.classList.remove('tic'); void el.offsetWidth; el.classList.add('tic');
+  });
+  [['v-rb', 'rb'], ['v-rn', 'rn']].forEach(([id, k]) => {
+    const el = $(id), vrai = c[k].toFixed(1).replace('.', ',') + ' %';
+    if (S.ouvert) el.textContent = vrai; else el.innerHTML = apercuPct(c[k]);
+    el.classList.remove('tic'); void el.offsetWidth; el.classList.add('tic');
+  });
+}
+
+function prixDepuisApport(apport){
+  if (apport <= 0 || calcul(50000).propre > apport) return 0;
+  let bas = 50000, haut = 100000000;
+  while (haut - bas > 1000){ const m = Math.floor((bas + haut) / 2); if (calcul(m).propre <= apport) bas = m; else haut = m; }
+  return Math.floor(bas / 1000) * 1000;
+}
+function lirePrix(){
+  const brut = $('prix').value.replace(/\D/g, '');
+  S.saisie = brut ? parseInt(brut, 10) : 0;
+  $('prix').value = brut ? Number(brut).toLocaleString('fr-FR').replace(/ /g, ' ') : '';
+  peindre();
+}
+$('prix').addEventListener('input', lirePrix);
+['ils','eur','usd'].forEach(c => { $('d-' + c).onclick = () => {
+  S.devise = c.toUpperCase();
+  ['ils','eur','usd'].forEach(x => $('d-' + x).setAttribute('aria-pressed', x === c));
+  peindre();
+}; });
+function groupe(id, cle, num){
+  $(id).querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    S[cle] = num ? Number(b.dataset.v) : b.dataset.v;
+    $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b));
+    peindre();
+  });
+}
+function puces(id, items, get, set){
+  const z = $(id); z.innerHTML = '';
+  items.forEach(([v, lib]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = lib;
+    b.setAttribute('aria-pressed', get() === v); b.onclick = () => { set(v); peindre(); }; z.appendChild(b); });
+}
+function dessinerPuces(){
+  puces('equivs', [['EUR', 'Equivalent in €'], ['USD', 'in $'], ['TOUS', '€ and $']], () => S.equiv, (v) => { S.equiv = v; });
+  puces('type', [['neuf', 'New (developer)'], ['ancien', 'Second-hand']], () => S.type, (v) => { S.type = v; });
+  puces('pp', [[false, 'Without Alvaat Kablan'], [true, 'With Alvaat Kablan (developer loan)']], () => S.pp, (v) => { S.pp = v; if (v && !S.indexation) S.indexation = 'sans';  });
+  puces('indexation', [['sans', 'Without construction-cost index linkage'], ['avec', 'With construction-cost index linkage']], () => S.indexation, (v) => { S.indexation = v; });
+  puces('profil', Object.entries(PROFILS).map(([k, p]) => [k, p.court]), () => S.profil, (v) => { S.profil = v; });
+  const plafond = PROFILS[S.profil].plafond;
+  if (S.ltv > plafond) S.ltv = plafond;
+  puces('ltv', [[0, PP() ? 'Without mashkanta' : 'No loan'], ...LTVS.filter(v => v <= plafond).map(v => [v, v + ' %'])], () => S.emprunt > 0 ? -1 : S.ltv, (v) => { S.ltv = v; S.emprunt = 0; $('emprunt').value = ''; });
+  puces('duree', DUREES.map(d => [d, d + T(' years')]), () => S.duree, (v) => { S.duree = v; });
+}
+groupe('mode','mode'); groupe('canal','canal');
+[['courtier-mois', 'courtierMois']].forEach(([id, cle]) => $(id).addEventListener('input', () => {
+  const b = $(id).value.replace(/\D/g, '');
+  S[cle] = b ? parseInt(b, 10) : 0;
+  $(id).value = b ? Number(b).toLocaleString('fr-FR').replace(/ /g, ' ') : '';
+  peindre();
+}));
+['avocat', 'courtier', 'frais'].forEach((k) => {
+  const z = $('ed-' + k), inp = z.querySelector('input');
+  const def = k === 'avocat' ? '0,5' : '1';
+  inp.addEventListener('input', () => {
+    const v = nombre(inp.value); S[k].v = v || 0;
+    if (S[k].u === 'mt'){ const b = inp.value.replace(/\D/g, ''); inp.value = b ? Number(b).toLocaleString('fr-FR').replace(/\u202f/g, ' ') : ''; S[k].v = b ? parseInt(b, 10) : 0; }
+    peindre();
+  });
+  z.querySelectorAll('.un button').forEach((bt) => bt.addEventListener('click', () => {
+    S[k].u = bt.dataset.u; S[k].v = 0; inp.value = ''; inp.placeholder = S[k].u === 'pct' ? def : ({avocat: '10 000', courtier: '6 000', frais: '30 000'}[k]); peindre();
+  }));
+});
+$('emprunt-retour').addEventListener('click', () => { S.emprunt = 0; $('emprunt').value = ''; peindre(); });
+$('emprunt').addEventListener('input', () => {
+  const b = $('emprunt').value.replace(/\D/g, '');
+  S.emprunt = b ? parseInt(b, 10) : 0;
+  $('emprunt').value = b ? Number(b).toLocaleString('fr-FR').replace(/\u202f/g, ' ') : '';
+  peindre();
+});
+$('loyer').addEventListener('input', () => {
+  const b = $('loyer').value.replace(/\D/g, '');
+  S.loyer = b ? parseInt(b, 10) : 0;
+  $('loyer').value = b ? Number(b).toLocaleString('fr-FR').replace(/\u202f/g, ' ') : '';
+  peindre();
+});
+
+const DEPART = Date.now();
+function rapport(nom){
+  if (!(S.prix > 0)) return null;
+  const c = calcul(), q = new URLSearchParams(location.search), fp = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
+  const txt = (id) => { const e = $(id); return e ? e.textContent.trim() : ''; };
+  const sous = (id) => { const e = $(id); const s = e && e.querySelector('small'); return s ? s.textContent.trim() : ''; };
+  const projet = [['Property price', fmt(S.prix) + ' ₪'], ['Property type', S.type === 'neuf' ? 'New (developer)' : 'Second-hand'], ['Your situation', PROFILS[S.profil].court]];
+  if (S.type === 'neuf'){
+    if (PP()) projet.push([T('Financing'), 'Alvaat Kablan (developer loan)' + (S.ppPct ? ', ' + fp(S.ppPct) + ' % of the price' : '')]);
+    if (S.sig) projet.push([PP() ? 'My down payment at signing' : 'Payment at signing', fp(S.sig) + ' % of the price']);
+    if (S.liv) projet.push(['Expected delivery', MOIS_FR[S.liv.m - 1] + ' ' + S.liv.a]);
+    if (S.indexation) projet.push([T('Construction-cost index linkage'), S.indexation === 'sans' ? 'Without construction-cost index linkage' : 'With construction-cost index linkage']);
+  }
+  projet.push([PP() ? 'Mashkanta (mortgage)' : 'Loan', AVEC_PRET() ? fmt(PRET(S.prix)) + ' ₪ (' + fp(PRET(S.prix) / S.prix * 100) + ' % of the price), over ' + S.duree + T(' years') + (PP() ? ', repays part of the Alvaat Kablan' : '') : (PP() ? 'Without mashkanta' : 'No loan')]);
+  if (S.loyer) projet.push(['Rent entered', fmt(S.loyer) + ' ₪ per month']);
+  const credit = [];
+  if (AVEC_PRET()) credit.push([txt('n-mens').replace(sous('n-mens'), '').trim(), sous('n-mens'), Math.round(c.mens), ' / month']);
+  if (S.loyer) credit.push(['Loan paid by the rent', 'maximum loan for a monthly payment equal to the rent', Math.round(c.emp), '']);
+  const verdict = AVEC_PRET() && S.loyer > 0 && c.mens > 0 ? txt('vd-msg') : '';
+  const annexes = [["Purchase tax", $('n-taxe').textContent, c.taxe], [T('Lawyer'), $('n-avocat').textContent, c.avocat]];
+  if (AVEC_COURTIER()) annexes.push(['Mortgage broker', $('n-courtier').textContent, c.courtier]);
+  annexes.push(["Advisory and support fees", $('n-frais').textContent, c.frais]);
+  const fin = [['Total project cost', '', c.total], [txt('n-top').replace(sous('n-top'), '').trim(), sous('n-top'), S.mode === 'apport' ? S.prix : c.sign]];
+  const renta = S.loyer ? [['Gross yield', 'annual rent / price', c.rb], ['Net yield', "annual rent / total cost, purchase fees included", c.rn]] : [];
+  return {nom: (nom || '').slice(0, 80), projet_nom: (q.get('projet') || '').slice(0, 90), cle: (q.get('cle') || '').slice(0, 90),
+    projet, credit, verdict, annexes, fin, renta, cal: CAL, cours: $('cours').textContent, taux: TAUX_TXT,
+    devises: {EUR: COURS.EUR, USD: COURS.USD, choix: S.equiv},
+    indexation: S.type === 'neuf' && S.indexation ? (S.indexation === 'sans' ? 'Payments without indexation.' : 'With indexation: amounts before indexation, for information only.') : ''};
+}
+function porteValide(){
+  const nom = $('nom').value.trim().length > 1;
+  const tel = $('tel').value.replace(/\D/g,'').length >= 8, mail = /\S+@\S+\.\S+/.test($('mail').value);
+  $('debloquer').disabled = !(nom && (tel || mail));
+  return nom && (tel || mail);
+}
+['nom','tel','mail'].forEach(i => $(i).addEventListener('input', porteValide));
+$('canal').addEventListener('click', () => setTimeout(porteValide, 0));
+function resume(){
+  const c = calcul(), f = (n) => fmt(n) + ' ₪';
+  const l = ['Simulateur en direct', (S.type === 'neuf' ? 'neuf' : 'seconde main') + ', ' + f(S.prix), PROFILS[S.profil].court];
+  if (S.type === 'neuf'){
+    if (S.sig) l.push(String(S.sig).replace('.', ',') + ' % à la signature');
+    if (PP() && S.ppPct) l.push('Alvaat Kablan ' + String(S.ppPct).replace('.', ',') + ' %');
+    if (S.liv) l.push('livraison ' + MOIS_FR[S.liv.m - 1] + ' ' + S.liv.a);
+    if (S.indexation) l.push(S.indexation + ' indexation');
+  }
+  l.push(AVEC_PRET() ? 'prêt ' + f(PRET(S.prix)) + ' sur ' + S.duree + ' ans, mensualité ' + f(c.mens) : 'sans prêt');
+  if (S.loyer) l.push('loyer ' + f(S.loyer));
+  l.push('à la signature ' + f(c.sign), 'coût total ' + f(c.total));
+  return l.join(' · ');
+}
+function provenance(){
+  const q = new URLSearchParams(location.search), pv = {};
+  if (q.get('utm_source')){ pv.source = q.get('utm_source'); pv.support = q.get('utm_medium') || 'lien';
+    ['campagne:utm_campaign','contenu:utm_content','fbclid:fbclid','gclid:gclid'].forEach(x => { const [k, v] = x.split(':'); if (q.get(v)) pv[k] = q.get(v); }); }
+  return pv;
+}
+async function envoyerLead(raison, avecEtat){
+  const brut = $('nom').value.trim().split(/\s+/), q = new URLSearchParams(location.search);
+  const corps = {prenom: brut[0] || '', nom: brut.slice(1).join(' '), tel: $('tel').value.trim(), mail: $('mail').value.trim(),
+    mot: (raison ? raison + ' — ' : '') + resume(), societe: $('pot').value, projet: (q.get('projet') || '').slice(0, 90),
+    budget: S.prix > 0 ? String(Math.round(S.prix)) : '', page: q.get('source') === 'fiche' ? 'fiche-simulateur' : (D.page || 'simulateur'), profil: S.profil,
+    emprunt_pct: AVEC_PRET() && S.prix > 0 ? Math.round(PRET(S.prix) / S.prix * 100) : 0, emprunt_duree: AVEC_PRET() ? S.duree : '',
+    revente: S.type === 'ancien' ? '1' : '', provenance: provenance(), url: location.href.slice(0, 500),
+    fuseau: (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } })(),
+    test: q.get('test') === '1' ? 1 : 0, t: Date.now() - DEPART,
+    langue: D.langue || 'fr', etat: avecEtat ? etatCourant() : undefined};
+  const r = await fetch(D.guichet + '/lead', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(corps)});
+  if (!r.ok) throw new Error('refus ' + r.status);
+}
+$('debloquer').onclick = async () => {
+  $('debloquer').disabled = true; $('porte-erreur').hidden = true;
+  try { await envoyerLead(/*SANS-TRADUCTION*/'Recevoir ma simulation en PDF'/*FIN-SANS-TRADUCTION*/, true); S.envoye = true; peindre(); }
+  catch (e) { $('porte-erreur').hidden = false; porteValide(); }
+};
+if (D.calendly) $('zoom').href = D.calendly; else { $('zoom').remove(); document.querySelector('#porte .ou').remove(); }
+if ($('zoom')) $('zoom').addEventListener('click', () => { if (porteValide() && !S.envoye) envoyerLead(/*SANS-TRADUCTION*/'Zoom demandé (Calendly ouvert)'/*FIN-SANS-TRADUCTION*/).catch(() => {}); });
+if (PRIVE){
+  $('porte').style.display = 'none'; $('ouvert').style.display = 'none';
+  $('pdf').hidden = false;
+  $('envoi').hidden = false;
+  const E = {client: null, canal: 'whatsapp'};
+  const base = location.pathname.replace(/\/$/, '');
+  const etatEnv = (m, ok) => { const e = $('env-etat'); e.hidden = false; e.textContent = m; e.style.color = ok === false ? '#B3261E' : ''; };
+  let minuterie = null;
+  $('env-cherche').addEventListener('input', () => {
+    clearTimeout(minuterie);
+    const q = $('env-cherche').value.trim();
+    if (q.length < 2){ $('env-liste').innerHTML = ''; return; }
+    minuterie = setTimeout(async () => {
+      try {
+        const r = await (await fetch(base + '/clients?q=' + encodeURIComponent(q))).json();
+        const z = $('env-liste'); z.innerHTML = '';
+        (r.resultats || []).forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.style.margin = '6px 6px 0 0';
+          b.textContent = (c.name || '') + (c.phone ? ' · ' + c.phone : '');
+          b.onclick = () => { E.client = c; z.innerHTML = ''; $('env-cherche').value = ''; $('env-direct').hidden = true;
+            $('env-choisi').hidden = false; $('env-choisi').innerHTML = 'Client: <b></b> <a href="#" id="env-autre">change</a>';
+            $('env-choisi').querySelector('b').textContent = (c.name || '') + (c.phone ? ' · ' + c.phone : '') + (c.email ? ' · ' + c.email : '');
+            $('env-autre').onclick = (ev) => { ev.preventDefault(); E.client = null; $('env-choisi').hidden = true; $('env-direct').hidden = false; }; };
+          z.appendChild(b); });
+      } catch (e) {}
+    }, 250);
+  });
+  const poster = async () => {
+    const corps = {etat: etatCourant()};
+    if (E.client) corps.client_key = E.client.key;
+    else Object.assign(corps, {prenom: $('env-prenom').value.trim(), nom: $('env-nom').value.trim(), tel: $('env-tel').value.trim(), mail: $('env-mail').value.trim()});
+    const r = await fetch(base + '/envoyer', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(corps)});
+    return r.json();
+  };
+  $('env-go').onclick = async () => {
+    if (!(S.prix > 0)) return etatEnv('Please enter a price first.', false);
+    const qui = E.client ? (E.client.name || '') : ($('env-prenom').value.trim() + ' ' + $('env-nom').value.trim()).trim();
+    const tel = E.client ? (E.client.phone || '') : $('env-tel').value.trim(), mail = E.client ? (E.client.email || '') : $('env-mail').value.trim();
+    if (!E.client && !$('env-prenom').value.trim()) return etatEnv('The first name is required (along with the phone number).', false);
+    if (!tel && !mail) return etatEnv('A phone number is required.', false);
+    if (!confirm('Send the simulation to ' + qui + (tel ? T(' to ') + tel : '') + (mail ? (tel ? T(' and ') : ' ') + 'to ' + mail : '') + ' ?')) return;
+    $('env-go').disabled = true; etatEnv('Sending…');
+    try {
+      const r = await poster();
+      if (r.statut === 'parti') etatEnv('Sent (' + r.vers + '). A note and a reminder for D+2 have been added to the record.');
+      else if (r.statut === 'programme') etatEnv('Shabbat: the message will be sent when it ends, on ' + r.quand + '. Note posée dans la fiche.');
+      else etatEnv(r.erreur || 'The message could not be sent.', false);
+    } catch (e) { etatEnv('The message could not be sent.', false); }
+    $('env-go').disabled = false;
+  };
+  $('pdf').onclick = async () => {
+    const r = rapport($('pdf-nom').value.trim()), e = $('pdf-etat');
+    if (!r){ e.hidden = false; e.textContent = 'Please enter a price first.'; return; }
+    e.hidden = false; e.textContent = 'Generating the PDF…'; $('pdf').disabled = true;
+    try {
+      const rep = await fetch(location.pathname.replace(/\/$/, '') + '/pdf', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(r)});
+      if (!rep.ok) throw new Error(rep.status);
+      const url = URL.createObjectURL(await rep.blob()), a = document.createElement('a');
+      a.href = url; a.download = 'BH equipe Simulation.pdf'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      e.textContent = 'PDF ready (in your downloads).';
+    } catch (err) { e.textContent = 'The PDF could not be generated (' + err.message + ').'; }
+    $('pdf').disabled = false;
+  };
+}
+(() => {
+  const q = new URLSearchParams(location.search), n = (x) => Math.round(+String(q.get(x) || '').replace(/\D/g, '') || 0);
+  if (q.get('type') === 'ancien') S.type = 'ancien';
+  const dev = q.get('devise'); if (dev === 'EUR' || dev === 'USD' || dev === 'ILS'){ S.devise = dev; ['ils','eur','usd'].forEach(x => $('d-' + x).setAttribute('aria-pressed', x.toUpperCase() === dev)); }
+  let v = 0;
+  if (q.get('mode') === 'apport' && n('apport') > 0){ S.mode = 'apport'; v = n('apport'); }
+  else if (n('prix') > 0){ v = n('prix'); if (!dev){ S.devise = 'ILS'; } }
+  $('mode').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === S.mode));
+  if (v > 0){ $('prix').value = String(v); lirePrix(); }
+})();
+const CLES_ETAT = ['equiv','mode','saisie','devise','profil','ltv','emprunt','avocat','courtier','frais','courtierMois','duree','indexation','type','sig','etapes','liv','ppPct','pp','loyer'];
+function etatCourant(){ const e = {}; CLES_ETAT.forEach(k => { e[k] = S[k]; }); return JSON.parse(JSON.stringify(e)); }
+if (D.etat){ CLES_ETAT.forEach(k => { if (k in D.etat) S[k] = D.etat[k]; }); }
+$('cours').textContent = 'Actual Bank of Israel rates as of ' + D.cours.date + ' : 1 € = ' + D.cours.EUR.toFixed(4).replace('.', ',') + ' ₪ · 1 $ = ' + D.cours.USD.toFixed(4).replace('.', ',') + ' ₪';
+document.querySelectorAll('.taux-moyen').forEach(x => { x.textContent = T('average rate ') + TAUX_TXT; });
+peindre();
+if (D.etat){ const pre = document.createElement('pre'); pre.id = 'rapport-serveur'; pre.textContent = JSON.stringify(rapport(D.etat_nom || '')); document.body.appendChild(pre); }
+if (window.parent !== window){
+  document.documentElement.classList.add('integre');
+  const dire = () => { try { window.parent.postMessage({bhSimuHauteur: document.documentElement.scrollHeight}, '*'); } catch (e) {} };
+  new ResizeObserver(dire).observe(document.body); dire();
+}
+</script>
+</body>
+</html>
