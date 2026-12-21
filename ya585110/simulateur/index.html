@@ -6,9 +6,9 @@
 <title>Simulateur d'achat · Yoan Attali</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Simulez l&#x27;achat d&#x27;un bien en Israël : taxe d&#x27;acquisition, frais, crédit, calendrier de paiement. Calcul en direct.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+
+
+
 <style>
 
 :root{
@@ -173,10 +173,57 @@ input::placeholder{color:var(--gris);opacity:.4;font-weight:400}
 .val,.ligne.grand .val,.prix input,.cal-l b{font-variant-numeric:lining-nums tabular-nums}
 @media(prefers-reduced-motion:reduce){.val{transition:none}.flou .val.tic{animation:none}}
 </style>
-<style>.an-c:has(#v-frais){display:none!important}</style></head>
-<body>
+<style>.an-c:has(#v-frais){display:none!important}</style><style id="habillage">
+:root,:root[data-theme="dark"],:root:not([data-theme="light"]){--encre:#012660!important;--gris:#5A6785!important;
+--pierre:#FFFFFF!important;--sable:#EAF1FB!important;--carte:#FFFFFF!important;--or:#2D6BD0!important;
+--or-fonce:#0A3A85!important;--trait:#E2E8F3!important;--ok:#1D7A4B!important;
+--serif:"Avenir Next","Helvetica Neue",Helvetica,Arial,sans-serif!important;--sans:"Avenir Next","Helvetica Neue",Helvetica,Arial,sans-serif!important}
+html{color-scheme:light!important}
+body{background:#fff;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:800!important;letter-spacing:-.03em}
+.prix input{font-weight:800;letter-spacing:-.02em}
+.chip,.devise button{border-radius:12px;font-weight:600}
+.chip[aria-pressed="true"],.devise button[aria-pressed="true"]{background:#011B48!important;border-color:#011B48!important;color:#fff!important}
+.cta,.cta3{border-radius:12px!important;background:#011B48!important;color:#fff!important;font-weight:700!important}
+.cta:hover,.cta3:hover{background:#0A3A85!important}
+.carte{border-radius:20px}
+.lab{color:#011B48!important;font-weight:800!important;letter-spacing:.1em}
+/* en-tete et pied de son site */
+.ys-wrap{max-width:1240px;margin:0 auto;padding:0 36px}
+header.ys{background:#012660;font-family:"Avenir Next","Helvetica Neue",Helvetica,Arial,sans-serif}
+header.ys .ys-wrap{display:flex;align-items:center;justify-content:space-between;height:84px;gap:10px}
+header.ys img{height:42px;width:auto;display:block;filter:brightness(0) invert(1)}
+header.ys nav{display:flex;gap:36px;font-weight:600;font-size:15px;color:#fff}
+header.ys nav a{color:#fff;opacity:.9;text-decoration:none}header.ys nav a:hover{opacity:1}
+header.ys .btn{display:inline-flex;align-items:center;background:#fff;color:#012660;font-weight:700;font-size:15px;padding:12px 22px;border-radius:12px;text-decoration:none}
+header.ys .btn:hover{background:#EAF1FB}
+header.ys{position:relative}
+header.ys .burger{display:none;width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+header.ys .burger span{display:block;width:24px;height:2px;background:#fff;border-radius:2px}
+header.ys .navm{position:absolute;top:78px;left:14px;right:14px;z-index:30;background:#012660;border-radius:14px;padding:8px;box-shadow:0 20px 50px -10px rgba(0,0,0,.5);display:flex;flex-direction:column}
+header.ys .navm[hidden]{display:none}
+header.ys .navm a{color:#fff;font-weight:600;font-size:17px;padding:15px 16px;border-radius:10px;text-decoration:none}
+footer.pied{background:#012660;color:#9FB0D6;font-size:14px;padding:56px 0 28px;font-family:"Avenir Next","Helvetica Neue",Helvetica,Arial,sans-serif}
+footer.pied .haut{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:36px}
+footer.pied p{margin:0 0 6px;line-height:1.6;max-width:340px}
+footer.pied b{display:block;color:#fff;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+footer.pied a{display:block;color:#9FB0D6;text-decoration:none;margin-bottom:9px}
+footer.pied a:hover{color:#fff}
+footer.pied .bas{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid rgba(200,169,110,.45);margin-top:34px;padding-top:20px;font-size:12.5px}
+@media(max-width:960px){.ys-wrap{padding:0 20px}header.ys nav{display:none}header.ys .burger{display:flex}header.ys .btn{margin-left:auto}}
+@media(min-width:961px){header.ys .navm{display:none!important}}
+@media(max-width:820px){footer.pied .haut{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){footer.pied .haut{grid-template-columns:1fr}header.ys img{height:34px}}
+/* ouvert par-dessus une fiche (cadre) : ni en-tete ni pied, la page du dessous les a */
+.ys-cadre header.ys,.ys-cadre footer.pied{display:none}
+</style><link rel="icon" href="../logo.png"><script>if(window.top!==window)document.documentElement.classList.add('ys-cadre')</script></head>
+<body><header class="ys"><div class="ys-wrap"><a href="../"><img src="../logo.png" alt="Yoan Attali"></a>
+<nav><a href="../#programmes">Programmes</a><a href="../app/#/eli">EliA, conseiller IA</a><a href="../#methode">Accompagnement</a><a href="./">Simulateur</a><a href="../#contact">Contact</a></nav>
+<a class="btn sm" href="../#contact">Être rappelé</a>
+<button type="button" class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
+<div class="navm" id="navm" hidden><a href="../#programmes">Programmes</a><a href="../app/#/eli">EliA, conseiller IA</a><a href="../#methode">Accompagnement</a><a href="./">Simulateur</a><a href="../#contact">Contact</a></div></header>
 <div class="page">
-<div class="bandeau" style="margin:0 0 22px;font:600 20px var(--serif)">Yoan Attali</div>
+
   <h1>Votre simulation, en direct</h1>
   <p class="sous">Tapez le prix du bien ou votre apport.<br>Le calcul se fait à chaque chiffre, tous les résultats sont visibles.</p>
 
@@ -929,5 +976,13 @@ $('trouver-go').addEventListener('click', async () => {
   if (TROUVER_OUVERT){ await chargerStock(); rendreBiens(); $('biens').scrollIntoView({behavior: 'smooth', block: 'nearest'}); }
 });
 </script>
-</body>
+<footer class="pied"><div class="ys-wrap">
+<div class="haut">
+<div><b>Yoan Attali</b><p>Yoan Attali accompagne les acheteurs francophones dans l'achat d'un logement neuf en Israël, du premier contact à la remise des clés.</p></div>
+<div><b>Acheter</b><a href="../#programmes">Nos programmes</a><a href="./">Simulateur d'achat</a><a href="../#contact">Être rappelé aujourd'hui</a></div>
+<div><b>Où acheter</b><a href="../app/#/ville/jerusalem">Jérusalem</a><a href="../app/#/ville/tel-aviv">Tel Aviv</a><a href="../app/#/ville/netanya">Netanya</a><a href="../app/#/ville/bat-yam">Bat Yam</a><a href="../app/#/ville/hadera">Hadera</a><a href="../app/#/ville/netivot">Netivot</a><a href="../app/#/ville/ashkelon">Ashkelon</a><a href="../app/#/ville/beersheva">Beersheva</a><a href="../app/#/ville/raanana">Raanana</a></div>
+<div><b>À propos</b><a href="../app/#/qui-sommes-nous">Qui sommes-nous</a><a href="../app/#/informations-legales">Informations légales</a><a href="../app/#/donnees-personnelles">Données personnelles</a></div>
+</div>
+<div class="bas"><span>© Yoan Attali · thehomeselect.com</span><span>Prix indicatifs, susceptibles d'évolution ; disponibilités sous réserve. Les visuels sont des vues d'artiste fournies par les promoteurs. Document non contractuel.</span></div>
+</div></footer><script>(function(){var b=document.getElementById('burger'),m=document.getElementById('navm');if(!b||!m)return;b.addEventListener('click',function(){var o=m.hidden;m.hidden=!o;b.setAttribute('aria-expanded',o?'true':'false')});})();</script></body>
 </html>
